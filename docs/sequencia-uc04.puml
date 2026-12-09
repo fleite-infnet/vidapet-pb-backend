@@ -1,0 +1,53 @@
+@startuml sequencia-uc04
+' VidaPet: diagrama de sequência do UC04 – Cancelar consulta (TP2)
+' Fernando Leite Rodrigues · Projeto de Bloco: Desenvolvimento Back-End [26E4_5] · Instituto Infnet
+title VidaPet: diagrama de sequência do UC04 – Cancelar consulta (TP2)
+
+actor Recepcionista
+participant Menu
+participant ":ClinicaAgenda" as ClinicaAgenda
+participant ":Consulta" as Consulta
+
+' Passo 1: seleção do veterinário e da data
+Recepcionista -> Menu : inicia cancelamento de consulta
+Menu -> ClinicaAgenda : ListarVeterinarios()
+ClinicaAgenda --> Menu : veterinarios
+Menu --> Recepcionista : lista veterinários
+Recepcionista -> Menu : informa veterinário e data
+
+' Passo 2: listagem das consultas do dia (e fluxo alternativo 2a)
+Menu -> ClinicaAgenda : ObterAgendaDia(veterinario, data)
+ClinicaAgenda --> Menu : consultasDoDia
+
+alt sem consultas no dia (2a)
+  Menu --> Recepcionista : avisa que não há consultas no dia e retorna ao passo 1
+else há consultas no dia
+  Menu --> Recepcionista : lista consultas do dia (animal, horário, situação)
+
+  ' Passo 3: escolha da consulta
+  Recepcionista -> Menu : escolhe consulta
+
+  ' Passo 4: verificação de situação agendada (e fluxo alternativo 4a)
+  Menu -> Consulta : ValidarCancelamento()
+
+  alt consulta não está agendada (4a, RF09, RN05)
+    Consulta --> Menu : RegraNegocioException("Consulta não está agendada")
+    Menu --> Recepcionista : recusa, mostra situação atual e encerra
+  else consulta agendada
+    Consulta --> Menu : ok
+
+    ' Passo 5: confirmação do cancelamento (e fluxo alternativo 5a)
+    Menu --> Recepcionista : solicita confirmação do cancelamento
+    Recepcionista -> Menu : responde confirmação
+
+    alt recepcionista confirma (passo 6)
+      Menu -> Consulta : Cancelar()
+      Consulta --> Menu : ok
+      Menu --> Recepcionista : informa consulta cancelada
+    else recepcionista desiste (5a)
+      Menu --> Recepcionista : cancela operação (nada muda)
+    end
+  end
+end
+
+@enduml

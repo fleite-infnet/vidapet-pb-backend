@@ -1,0 +1,17 @@
+@startuml comunicacao-uc03
+' VidaPet: diagrama de comunicação do UC03 – Agendar consulta (TP2)
+' Fernando Leite Rodrigues · Projeto de Bloco: Desenvolvimento Back-End [26E4_5] · Instituto Infnet
+title VidaPet: diagrama de comunicação do UC03 – Agendar consulta (TP2)
+
+left to right direction
+
+actor Recepcionista
+rectangle Menu
+rectangle ":ClinicaAgenda" as ClinicaAgenda
+rectangle ":Consulta" as Consulta
+
+Recepcionista -- Menu : "1: inicia agendamento de consulta\n3: informa animal\n4: mostra animal e tutor\n6: informa veterinário e data\n8: escolhe horário\n10: solicita confirmação\n11: responde confirmação"
+Menu -- ClinicaAgenda : "2: ListarAnimais()\n5: ListarVeterinarios()\n7: ObterAgendaDia(veterinario, data)\n9: VerificarDisponibilidade(veterinario, data, horario)\n12 [confirma]: AgendarConsulta(animal, veterinario, data, horario)"
+ClinicaAgenda -- Consulta : "13 [confirma]: new Consulta(animal, veterinario, data, horario)"
+
+@enduml

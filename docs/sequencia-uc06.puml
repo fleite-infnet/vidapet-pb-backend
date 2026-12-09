@@ -1,0 +1,51 @@
+@startuml sequencia-uc06
+' VidaPet: diagrama de sequência do UC06 – Registrar consulta realizada (TP2)
+' Fernando Leite Rodrigues · Projeto de Bloco: Desenvolvimento Back-End [26E4_5] · Instituto Infnet
+title VidaPet: diagrama de sequência do UC06 – Registrar consulta realizada (TP2)
+
+actor Veterinario
+participant Menu
+participant ":ClinicaAgenda" as ClinicaAgenda
+participant ":Consulta" as Consulta
+
+' Passo 1: identificação do veterinário (solicitante) e pedido da agenda do dia
+Veterinario -> Menu : inicia registro e pede agenda do dia
+Menu -> ClinicaAgenda : ListarVeterinarios()
+ClinicaAgenda --> Menu : veterinarios
+Menu --> Veterinario : lista veterinários para identificação
+Veterinario -> Menu : escolhe próprio nome (solicitante) e data
+
+' Passo 2: listagem das consultas do dia do veterinário
+Menu -> ClinicaAgenda : ObterAgendaDia(solicitante, data)
+ClinicaAgenda --> Menu : consultasDoDia
+Menu --> Veterinario : lista consultas do dia
+
+' Passo 3: escolha da consulta atendida
+Veterinario -> Menu : escolhe consulta atendida
+
+' Passo 4: verificação de situação agendada e autoria (fluxos alternativos 4a e 4b)
+Menu -> Consulta : ValidarRealizacao(solicitante)
+
+alt consulta não está agendada (4a, RF12, RN06)
+  Consulta --> Menu : RegraNegocioException("Consulta não está agendada")
+  Menu --> Veterinario : recusa, mostra situação atual e encerra
+else consulta de outro veterinário (4b, RF13, RN07, RNF03)
+  Consulta --> Menu : RegraNegocioException("Consulta pertence a outro veterinário")
+  Menu --> Veterinario : recusa e encerra
+else consulta agendada e do solicitante
+  Consulta --> Menu : ok
+
+  ' Passo 5: informação das observações do atendimento (e fluxo alternativo 5a)
+  Menu --> Veterinario : solicita observações do atendimento
+  Veterinario -> Menu : informa observações ou desiste
+
+  alt veterinário informa observações (passo 6)
+    Menu -> Consulta : MarcarComoRealizada(solicitante, observacoes)
+    Consulta --> Menu : ok
+    Menu --> Veterinario : informa consulta registrada como realizada com observações
+  else veterinário desiste (5a)
+    Menu --> Veterinario : cancela operação (nada muda)
+  end
+end
+
+@enduml

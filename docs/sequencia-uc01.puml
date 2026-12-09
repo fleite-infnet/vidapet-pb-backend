@@ -1,0 +1,28 @@
+@startuml sequencia-uc01
+' VidaPet: diagrama de sequência do UC01 – Cadastrar animal (TP2)
+' Fernando Leite Rodrigues · Projeto de Bloco: Desenvolvimento Back-End [26E4_5] · Instituto Infnet
+title VidaPet: diagrama de sequência do UC01 – Cadastrar animal (TP2)
+
+actor Recepcionista
+participant Menu
+participant ":ClinicaAgenda" as ClinicaAgenda
+participant ":Animal" as Animal
+
+' Passo 1: recepcionista informa os dados do animal e do tutor
+Recepcionista -> Menu : informa nome, espécie, idade, nome do tutor e telefone
+
+' Passo 2: conversão da espécie no Menu (e fluxo alternativo 2a)
+Menu -> Menu : converte espécie para EspecieAnimal
+
+alt espécie diferente de cão ou gato (2a, RF02, RN08)
+  Menu --> Recepcionista : recusa, mostra motivo e retorna ao passo 1
+else espécie válida (Cao ou Gato)
+  ' Passo 3: registro do animal e exibição dos dados
+  Menu -> ClinicaAgenda : CadastrarAnimal(nome, especie, idade, nomeTutor, telefoneTutor)
+  ClinicaAgenda -> Animal ** : new Animal(nome, especie, idade, nomeTutor, telefoneTutor)
+  Animal --> ClinicaAgenda : animal
+  ClinicaAgenda --> Menu : animal
+  Menu --> Recepcionista : mostra dados do animal registrado
+end
+
+@enduml

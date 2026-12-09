@@ -1,0 +1,17 @@
+@startuml comunicacao-uc01
+' VidaPet: diagrama de comunicação do UC01 – Cadastrar animal (TP2)
+' Fernando Leite Rodrigues · Projeto de Bloco: Desenvolvimento Back-End [26E4_5] · Instituto Infnet
+title VidaPet: diagrama de comunicação do UC01 – Cadastrar animal (TP2)
+
+left to right direction
+
+actor Recepcionista
+rectangle Menu
+rectangle ":ClinicaAgenda" as ClinicaAgenda
+rectangle ":Animal" as Animal
+
+Recepcionista -- Menu : "1: informa nome, espécie, idade, nome do tutor e telefone\n4: mostra dados do animal registrado"
+Menu -- ClinicaAgenda : "2 [espécie válida]: CadastrarAnimal(nome, especie, idade, nomeTutor, telefoneTutor)"
+ClinicaAgenda -- Animal : "3 [espécie válida]: new Animal(nome, especie, idade, nomeTutor, telefoneTutor)"
+
+@enduml

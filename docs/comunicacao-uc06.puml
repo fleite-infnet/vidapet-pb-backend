@@ -1,0 +1,17 @@
+@startuml comunicacao-uc06
+' VidaPet: diagrama de comunicação do UC06 – Registrar consulta realizada (TP2)
+' Fernando Leite Rodrigues · Projeto de Bloco: Desenvolvimento Back-End [26E4_5] · Instituto Infnet
+title VidaPet: diagrama de comunicação do UC06 – Registrar consulta realizada (TP2)
+
+left to right direction
+
+actor Veterinario
+rectangle Menu
+rectangle ":ClinicaAgenda" as ClinicaAgenda
+rectangle ":Consulta" as Consulta
+
+Veterinario -- Menu : "1: inicia registro e pede agenda do dia\n3: escolhe próprio nome (solicitante) e data\n5: lista consultas do dia\n6: escolhe consulta atendida\n8: solicita observações do atendimento\n9: informa observações"
+Menu -- ClinicaAgenda : "2: ListarVeterinarios()\n4: ObterAgendaDia(solicitante, data)"
+Menu -- Consulta : "7: ValidarRealizacao(solicitante)\n10 [informa observações]: MarcarComoRealizada(solicitante, observacoes)"
+
+@enduml

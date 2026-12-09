@@ -1,0 +1,88 @@
+@startuml
+' Fernando Leite Rodrigues · Projeto de Bloco: Desenvolvimento Back-End [26E4_5] · Instituto Infnet
+title VidaPet: diagrama de classes (TP2)
+
+skinparam classAttributeIconSize 0
+
+enum EspecieAnimal {
+  Cao
+  Gato
+}
+
+enum SituacaoConsulta {
+  Agendada
+  Realizada
+  Cancelada
+}
+
+class Exception <<library>>
+
+class RegraNegocioException {
+  + RegraNegocioException(mensagem : string)
+}
+
+class Animal {
+  + Nome : string {get; private set}
+  + Especie : EspecieAnimal {get}
+  + Idade : int {get; private set}
+  + NomeTutor : string {get; private set}
+  + TelefoneTutor : string {get; private set}
+  + Animal(nome : string, especie : EspecieAnimal, idade : int, nomeTutor : string, telefoneTutor : string)
+}
+
+class Veterinario {
+  + Nome : string {get; private set}
+  + Crmv : string {get; private set}
+  + Veterinario(nome : string, crmv : string)
+}
+
+class Consulta {
+  + Animal : Animal {get}
+  + Veterinario : Veterinario {get}
+  + Data : DateOnly {get}
+  + Horario : TimeOnly {get}
+  + Situacao : SituacaoConsulta {get; private set}
+  + Observacoes : string {get; private set}
+  + Consulta(animal : Animal, veterinario : Veterinario, data : DateOnly, horario : TimeOnly)
+  + ValidarCancelamento() : void
+  + Cancelar() : void
+  + ValidarRealizacao(solicitante : Veterinario) : void
+  + MarcarComoRealizada(solicitante : Veterinario, observacoes : string) : void
+  + EstaAgendadaNoHorario(veterinario : Veterinario, data : DateOnly, horario : TimeOnly) : bool
+}
+
+class ClinicaAgenda {
+  - animais : List<Animal>
+  - veterinarios : List<Veterinario>
+  - consultas : List<Consulta>
+  + ClinicaAgenda()
+  + CadastrarAnimal(nome : string, especie : EspecieAnimal, idade : int, nomeTutor : string, telefoneTutor : string) : Animal
+  + CadastrarVeterinario(nome : string, crmv : string) : Veterinario
+  + ListarAnimais() : IReadOnlyList<Animal>
+  + ListarVeterinarios() : IReadOnlyList<Veterinario>
+  + ObterAgendaDia(veterinario : Veterinario, data : DateOnly) : IReadOnlyList<Consulta>
+  + VerificarDisponibilidade(veterinario : Veterinario, data : DateOnly, horario : TimeOnly) : void
+  + AgendarConsulta(animal : Animal, veterinario : Veterinario, data : DateOnly, horario : TimeOnly) : Consulta
+  - ValidarJanelaAtendimento(data : DateOnly, horario : TimeOnly) : void
+  - ValidarDataFutura(data : DateOnly, horario : TimeOnly) : void
+  - ValidarConflitoVeterinario(veterinario : Veterinario, data : DateOnly, horario : TimeOnly) : void
+}
+
+' Relacionamentos estruturais
+ClinicaAgenda *-- "0..*" Animal : possui
+ClinicaAgenda *-- "0..*" Veterinario : possui
+ClinicaAgenda *-- "0..*" Consulta : possui
+
+Consulta "0..*" --> "1" Animal : animal
+Consulta "0..*" --> "1" Veterinario : veterinario
+
+' Dependências de enumerações
+Animal ..> EspecieAnimal : usa
+Consulta ..> SituacaoConsulta : usa
+
+' Herança e dependências de exceção
+Exception <|-- RegraNegocioException
+Consulta ..> RegraNegocioException : lança
+ClinicaAgenda ..> RegraNegocioException : lança
+
+@enduml

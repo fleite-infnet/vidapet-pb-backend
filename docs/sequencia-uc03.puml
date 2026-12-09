@@ -1,0 +1,64 @@
+@startuml sequencia-uc03
+' VidaPet: diagrama de sequência do UC03 – Agendar consulta (TP2)
+' Fernando Leite Rodrigues · Projeto de Bloco: Desenvolvimento Back-End [26E4_5] · Instituto Infnet
+title VidaPet: diagrama de sequência do UC03 – Agendar consulta (TP2)
+
+actor Recepcionista
+participant Menu
+participant ":ClinicaAgenda" as ClinicaAgenda
+participant ":Consulta" as Consulta
+
+' Passos 1 e 2: seleção do animal
+Recepcionista -> Menu : inicia agendamento de consulta
+Menu -> ClinicaAgenda : ListarAnimais()
+ClinicaAgenda --> Menu : animais
+Menu --> Recepcionista : lista animais
+Recepcionista -> Menu : informa animal
+Menu --> Recepcionista : mostra animal e tutor
+
+' Passos 3 e 4: seleção do veterinário e data, exibição da agenda do dia
+Menu -> ClinicaAgenda : ListarVeterinarios()
+ClinicaAgenda --> Menu : veterinarios
+Menu --> Recepcionista : lista veterinários
+Recepcionista -> Menu : informa veterinário e data
+Menu -> ClinicaAgenda : ObterAgendaDia(veterinario, data)
+ClinicaAgenda --> Menu : consultasDoDia
+Menu --> Recepcionista : mostra agenda do dia do veterinário
+
+' Passo 5: escolha do horário
+Recepcionista -> Menu : escolhe horário
+
+' Passo 6: verificação de disponibilidade (UC07)
+Menu -> ClinicaAgenda : VerificarDisponibilidade(veterinario, data, horario)
+
+alt horário disponível
+  ClinicaAgenda --> Menu : ok
+
+  ' Passo 7: confirmação da recepcionista
+  Menu --> Recepcionista : solicita confirmação
+  Recepcionista -> Menu : responde confirmação
+
+  alt recepcionista confirma (passo 8)
+    Menu -> ClinicaAgenda : AgendarConsulta(animal, veterinario, data, horario)
+    ClinicaAgenda -> Consulta ** : new Consulta(animal, veterinario, data, horario)
+    Consulta --> ClinicaAgenda : consulta
+    ClinicaAgenda --> Menu : consulta
+    Menu --> Recepcionista : mostra consulta agendada (animal, veterinário, data, horário)
+  else 7a. recepcionista desiste
+    Menu --> Recepcionista : cancela operação (nada é registrado)
+  end
+
+else 6a. fora da janela (RN01, RN02, PR01)
+  ClinicaAgenda --> Menu : RegraNegocioException("Fora da janela de atendimento")
+  Menu --> Recepcionista : mostra motivo e retorna à escolha de horário (passo 5)
+
+else 6b. data ou horário já passados (RN04, PR02)
+  ClinicaAgenda --> Menu : RegraNegocioException("Data ou horário já passados")
+  Menu --> Recepcionista : mostra motivo e retorna à escolha de veterinário e data (passo 3)
+
+else 6c. veterinário já possui consulta agendada (RN03, PR03)
+  ClinicaAgenda --> Menu : RegraNegocioException("Veterinário já possui consulta agendada neste horário")
+  Menu --> Recepcionista : mostra conflito e retorna à escolha de horário (passo 5)
+end
+
+@enduml
