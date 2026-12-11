@@ -3,8 +3,6 @@
 ' Fernando Leite Rodrigues · Projeto de Bloco: Desenvolvimento Back-End [26E4_5] · Instituto Infnet
 title VidaPet: diagrama de comunicação do UC03 – Agendar consulta (TP2)
 
-left to right direction
-
 actor Recepcionista
 rectangle Menu
 rectangle ":ClinicaAgenda" as ClinicaAgenda

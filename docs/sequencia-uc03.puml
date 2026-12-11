@@ -8,57 +8,46 @@ participant Menu
 participant ":ClinicaAgenda" as ClinicaAgenda
 participant ":Consulta" as Consulta
 
-' Passos 1 e 2: seleção do animal
-Recepcionista -> Menu : inicia agendamento de consulta
+' Passo 1: escolha do animal
+Recepcionista -> Menu : inicia agendamento e pede animais cadastrados
 Menu -> ClinicaAgenda : ListarAnimais()
 ClinicaAgenda --> Menu : animais
-Menu --> Recepcionista : lista animais
-Recepcionista -> Menu : informa animal
-Menu --> Recepcionista : mostra animal e tutor
+Menu --> Recepcionista : lista animais cadastrados
+Recepcionista -> Menu : escolhe animal
 
-' Passos 3 e 4: seleção do veterinário e data, exibição da agenda do dia
+' Passo 2: listagem de veterinários e escolha de veterinário e data
 Menu -> ClinicaAgenda : ListarVeterinarios()
 ClinicaAgenda --> Menu : veterinarios
-Menu --> Recepcionista : lista veterinários
+Menu --> Recepcionista : lista veterinários e pede veterinário e data
 Recepcionista -> Menu : informa veterinário e data
+
+' Passo 3 e 4: agenda do dia do veterinário
 Menu -> ClinicaAgenda : ObterAgendaDia(veterinario, data)
 ClinicaAgenda --> Menu : consultasDoDia
-Menu --> Recepcionista : mostra agenda do dia do veterinário
+Menu --> Recepcionista : exibe agenda do dia e solicita horário
 
 ' Passo 5: escolha do horário
-Recepcionista -> Menu : escolhe horário
+Recepcionista -> Menu : informa horário
 
-' Passo 6: verificação de disponibilidade (UC07)
+' Passo 6: verificação de disponibilidade e criação da consulta
 Menu -> ClinicaAgenda : VerificarDisponibilidade(veterinario, data, horario)
 
-alt horário disponível
-  ClinicaAgenda --> Menu : ok
-
-  ' Passo 7: confirmação da recepcionista
-  Menu --> Recepcionista : solicita confirmação
-  Recepcionista -> Menu : responde confirmação
-
-  alt recepcionista confirma (passo 8)
-    Menu -> ClinicaAgenda : AgendarConsulta(animal, veterinario, data, horario)
-    ClinicaAgenda -> Consulta ** : new Consulta(animal, veterinario, data, horario)
-    Consulta --> ClinicaAgenda : consulta
-    ClinicaAgenda --> Menu : consulta
-    Menu --> Recepcionista : mostra consulta agendada (animal, veterinário, data, horário)
-  else 7a. recepcionista desiste
-    Menu --> Recepcionista : cancela operação (nada é registrado)
-  end
-
-else 6a. fora da janela (RN01, RN02, PR01)
+alt fora da janela de atendimento (6a, RN01, RN02, RN03, PR01)
   ClinicaAgenda --> Menu : RegraNegocioException("Fora da janela de atendimento")
-  Menu --> Recepcionista : mostra motivo e retorna à escolha de horário (passo 5)
-
-else 6b. data ou horário já passados (RN04, PR02)
+  Menu --> Recepcionista : recusa, mostra motivo e retorna à escolha de veterinário e data (passo 3)
+else data ou horário já passados (6b, RN04, PR02)
   ClinicaAgenda --> Menu : RegraNegocioException("Data ou horário já passados")
-  Menu --> Recepcionista : mostra motivo e retorna à escolha de veterinário e data (passo 3)
-
-else 6c. veterinário já possui consulta agendada (RN03, PR03)
+  Menu --> Recepcionista : recusa, mostra motivo e retorna à escolha de veterinário e data (passo 3)
+else veterinário já possui consulta agendada neste horário (6c, RN05)
   ClinicaAgenda --> Menu : RegraNegocioException("Veterinário já possui consulta agendada neste horário")
-  Menu --> Recepcionista : mostra conflito e retorna à escolha de horário (passo 5)
+  Menu --> Recepcionista : recusa, mostra motivo e retorna à escolha de veterinário e data (passo 3)
+else disponível
+  ClinicaAgenda --> Menu : ok
+  Menu -> ClinicaAgenda : AgendarConsulta(animal, veterinario, data, horario)
+  ClinicaAgenda -> Consulta ** : new Consulta(animal, veterinario, data, horario)
+  Consulta --> ClinicaAgenda : consulta
+  ClinicaAgenda --> Menu : consulta
+  Menu --> Recepcionista : exibe confirmação e dados da consulta agendada
 end
 
 @enduml

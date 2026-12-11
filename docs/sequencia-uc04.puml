@@ -8,44 +8,44 @@ participant Menu
 participant ":ClinicaAgenda" as ClinicaAgenda
 participant ":Consulta" as Consulta
 
-' Passo 1: seleção do veterinário e da data
-Recepcionista -> Menu : inicia cancelamento de consulta
+' Passo 1: escolha do veterinário e da data
 Menu -> ClinicaAgenda : ListarVeterinarios()
 ClinicaAgenda --> Menu : veterinarios
-Menu --> Recepcionista : lista veterinários
+Menu --> Recepcionista : lista veterinários e pede veterinário e data
 Recepcionista -> Menu : informa veterinário e data
 
-' Passo 2: listagem das consultas do dia (e fluxo alternativo 2a)
+' Passo 2: consulta da agenda do dia
 Menu -> ClinicaAgenda : ObterAgendaDia(veterinario, data)
 ClinicaAgenda --> Menu : consultasDoDia
 
-alt sem consultas no dia (2a)
-  Menu --> Recepcionista : avisa que não há consultas no dia e retorna ao passo 1
+alt nenhuma consulta no dia (2a)
+  Menu --> Recepcionista : avisa que não há consultas no dia e encerra
 else há consultas no dia
-  Menu --> Recepcionista : lista consultas do dia (animal, horário, situação)
-
-  ' Passo 3: escolha da consulta
+  ' Passo 3: exibição e escolha da consulta
+  Menu --> Recepcionista : exibe consultas do dia e solicita escolha
   Recepcionista -> Menu : escolhe consulta
 
-  ' Passo 4: verificação de situação agendada (e fluxo alternativo 4a)
+  ' Passo 4: validação do cancelamento
   Menu -> Consulta : ValidarCancelamento()
 
-  alt consulta não está agendada (4a, RF09, RN05)
+  alt consulta não está agendada (4a, RN06)
     Consulta --> Menu : RegraNegocioException("Consulta não está agendada")
-    Menu --> Recepcionista : recusa, mostra situação atual e encerra
-  else consulta agendada
+    Menu --> Recepcionista : recusa, exibe motivo e situação atual, e encerra
+  else consulta está agendada
     Consulta --> Menu : ok
 
-    ' Passo 5: confirmação do cancelamento (e fluxo alternativo 5a)
-    Menu --> Recepcionista : solicita confirmação do cancelamento
+    ' Passo 5: confirmação do cancelamento
+    Menu --> Recepcionista : exibe dados da consulta e pede confirmação (S/N)
     Recepcionista -> Menu : responde confirmação
 
-    alt recepcionista confirma (passo 6)
+    alt não confirmado (5a)
+      Menu --> Recepcionista : informa que nada foi alterado e encerra
+    else confirmado
+      ' Passo 6: efetivação do cancelamento
       Menu -> Consulta : Cancelar()
+      Consulta -> Consulta : ValidarCancelamento()
       Consulta --> Menu : ok
-      Menu --> Recepcionista : informa consulta cancelada
-    else recepcionista desiste (5a)
-      Menu --> Recepcionista : cancela operação (nada muda)
+      Menu --> Recepcionista : confirma cancelamento e exibe situação Cancelada
     end
   end
 end
